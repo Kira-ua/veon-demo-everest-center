@@ -1,0 +1,89 @@
+---
+// Fixed light header: logo → #top, five anchors, phone and Telegram (U-R003). Below 1024 px: phone icon + «Меню» panel.
+import FutureLink from "./FutureLink.astro";
+import logo from "../assets/client-logo.png";
+import { NAV, PHONE, TELEGRAM, EMAIL, EMAIL_ORDER, SOON } from "../data/contacts";
+---
+<header class="site-header" data-rec="U-R003">
+  <div class="container site-header__bar">
+    <a class="site-header__logo" href="#top">
+      <img src={logo.src} width="202" height="46" alt="EVEREST Переклади — на початок сторінки" />
+    </a>
+
+    <nav class="site-nav" aria-label="Розділи сторінки">
+      <ul class="site-nav__list">
+        {NAV.map((n) => <li><a class="site-nav__link" href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="phone-link site-header__phone" href={PHONE.href}>{PHONE.label}</a>
+      <a class="btn btn--outline btn--sm site-header__tg" href={TELEGRAM.href} target="_blank" rel="noopener">Telegram</a>
+      <ul class="lang-switch" aria-label="Мова сайту">
+        <li><span class="lang-switch__current" aria-current="true">UA</span></li>
+        <li><FutureLink note={SOON}>EN</FutureLink></li>
+        <li><FutureLink note={SOON}>RU</FutureLink></li>
+      </ul>
+      <a class="icon-btn site-header__call" href={PHONE.href} aria-label={`Подзвонити ${PHONE.label}`}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      </a>
+      <a class="icon-btn site-header__tg-icon" href={TELEGRAM.href} target="_blank" rel="noopener" aria-label="Написати в Telegram">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4zM8.9 13.4l9.3-5.9c.5-.3.9-.1.5.2l-7.9 7.2-.3 3.3z"/></svg>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">Меню</button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-open="false">
+    <div class="container">
+      <nav aria-label="Розділи сторінки (меню)">
+        <ul class="mobile-menu__nav">
+          {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <ul class="mobile-menu__channels">
+        <li><a class="btn btn--primary btn--block" href={TELEGRAM.href} target="_blank" rel="noopener">Написати в Telegram</a></li>
+        <li><a class="btn btn--outline btn--block" href={PHONE.href}>Подзвонити {PHONE.label}</a></li>
+        <li><a class="text-link" href={EMAIL_ORDER}>{EMAIL.label}</a></li>
+      </ul>
+      <ul class="lang-switch lang-switch--menu" aria-label="Мова сайту">
+        <li><span class="lang-switch__current" aria-current="true">UA</span></li>
+        <li><FutureLink note={SOON}>EN</FutureLink></li>
+        <li><FutureLink note={SOON}>RU</FutureLink></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
+  const panel = document.getElementById("mobile-menu");
+  if (toggle && panel) {
+    const set = (open: boolean, restoreFocus = false) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      panel.dataset.open = String(open);
+      toggle.textContent = open ? "Закрити" : "Меню";
+      if (!open && restoreFocus) toggle.focus();
+    };
+    toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
+    // Anchor in the open menu: close first, then scroll to the target explicitly (the closing panel must not swallow the jump).
+    panel.addEventListener("click", (e) => {
+      const link = (e.target as HTMLElement).closest("a");
+      if (!link) return;
+      const hash = link.getAttribute("href") || "";
+      const target = hash.startsWith("#") ? document.getElementById(hash.slice(1)) : null;
+      set(false);
+      if (!target) return;
+      e.preventDefault();
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+        history.pushState(null, "", hash);
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") set(false, true);
+    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+  }
+</script>

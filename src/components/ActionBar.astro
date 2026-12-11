@@ -1,0 +1,29 @@
+---
+// Phone-only bottom bar «Подзвонити / Telegram» (U-R002): slides in after the hero, hides over the footer.
+import { PHONE, TELEGRAM } from "../data/contacts";
+---
+<div class="action-bar" data-rec="U-R002" data-shown="false">
+  <a class="btn btn--outline action-bar__btn" href={PHONE.href}>Подзвонити</a>
+  <a class="btn btn--primary action-bar__btn" href={TELEGRAM.href} target="_blank" rel="noopener">Telegram</a>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>(".action-bar");
+  const hero = document.getElementById("hero");
+  const footer = document.querySelector("footer");
+  if (bar && hero && "IntersectionObserver" in window) {
+    let pastHero = false;
+    let atFooter = false;
+    const update = () => {
+      const show = pastHero && !atFooter;
+      bar.dataset.shown = String(show);
+      bar.inert = !show;
+    };
+    new IntersectionObserver(([e]) => {
+      pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
+      update();
+    }).observe(hero);
+    if (footer) new IntersectionObserver(([e]) => { atFooter = e.isIntersecting; update(); }).observe(footer);
+    update();
+  }
+</script>

@@ -1,0 +1,39 @@
+---
+// Light footer: the seam ends in the four logo dots (2×2), logo, slogan, future pages as FutureLink.
+import FutureLink from "./FutureLink.astro";
+import logo from "../assets/client-logo.png";
+import { SOON } from "../data/contacts";
+const services = ["Переклад для приватних осіб", "Переклади для бізнесу", "Присяжний переклад", "Апостиль", "Нотаріальний переклад", "Усний переклад"];
+const bureau = ["Ціни", "Доставка", "Оплата", "Відгуки", "Питання й відповіді", "Блог", "Про компанію", "Політика конфіденційності"];
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__knot" aria-hidden="true"></div>
+    <div class="site-footer__brand">
+      <a class="site-footer__logo" href="#top">
+        <img src={logo.src} width="202" height="46" alt="EVEREST Переклади — на початок сторінки" loading="lazy" />
+      </a>
+      <p class="site-footer__slogan">Вчасно. Правильно. Приватно.</p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Розділи сайту">
+      <div>
+        <p class="site-footer__head">Послуги</p>
+        <ul>{services.map((s) => <li><FutureLink note={SOON}>{s}</FutureLink></li>)}</ul>
+      </div>
+      <div>
+        <p class="site-footer__head">Бюро</p>
+        <ul>{bureau.map((s) => <li><FutureLink note={SOON}>{s}</FutureLink></li>)}</ul>
+      </div>
+      <div>
+        <p class="site-footer__head">Мова сайту</p>
+        <ul>
+          <li><span aria-current="true">Українська</span></li>
+          <li><FutureLink note={SOON}>English</FutureLink></li>
+          <li><FutureLink note={SOON}>Русский</FutureLink></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="site-footer__copy">© {year} Бюро перекладів EVEREST, Львів</p>
+  </div>
+</footer>
